@@ -77,7 +77,7 @@ with right:
     st.markdown('<div class="collection-head">02 · Analysis request</div>', unsafe_allow_html=True)
     st.subheader("작품 분석 준비")
     use_gpt = st.toggle("VLM 이미지 해설 포함", value=True)
-    st.caption("Desktop/.env의 OpenAI API를 먼저 사용하고, 실패하면 MacBook 로컬 GLM-4.6V로 자동 전환합니다.")
+    st.caption("Upstage 무료 API → OpenRouter Upstage → OpenAI → MacBook 로컬 GLM-4.6V 순서로 자동 전환합니다.")
     run = st.button("앙리 루소 VLM 분석 시작", type="primary", width="stretch")
 
 if run:

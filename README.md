@@ -10,7 +10,7 @@
 4. 고객 이미지를 IBM Quantum 실제 하드웨어에서 실행하고, 기존 QPU 진품 분포와의 Mahalanobis 거리를 계산합니다.
 5. BLIP 이미지 캡션, CLIP 제로샷 화풍, YOLO 객체 신호와 ViT 패치 주목 영역을 생성합니다.
 6. 양자 단계가 30초 안에 완료되지 않으면 작업 취소를 시도하고 오류로 분리하며 CLIP 결과로 대체하지 않습니다.
-7. Desktop의 `.env`에 있는 `OPENAI_API_KEY`로 VLM 보고서를 작성하고, 실패하면 MacBook의 로컬 GLM-4.6V로 자동 전환합니다.
+7. Desktop의 `.env`에서 API 키를 읽어 Upstage 직접 API → OpenRouter Upstage → OpenAI → MacBook 로컬 GLM-4.6V 순서로 보고서 엔진을 자동 전환합니다.
 
 ## 실행
 
@@ -25,6 +25,17 @@ cd ~/Desktop/비전수업/art_authenticator_simple
 ## 주의
 
 이 서비스는 진품 여부를 확정하지 않습니다. 10점의 제한된 참조 이미지와 사진 기반 특징만 비교하는 MVP이며, 실제 감정에는 작품 이력, 재료 분석, 적외선·X-ray와 전문가 검토가 필요합니다.
+
+## 선택적 API 설정
+
+Desktop의 `.env`에 사용할 키만 추가합니다. Upstage의 가입 무료 크레딧은 `UPSTAGE_API_KEY` 직접 호출 경로에서 사용하며 OpenRouter 사용량과는 별개입니다.
+
+```dotenv
+UPSTAGE_API_KEY=up_...
+UPSTAGE_MODEL=solar-pro3
+OPENROUTER_API_KEY=sk-or-v1-...
+OPENROUTER_UPSTAGE_MODEL=upstage/solar-pro-3
+```
 
 ## 제출 산출물
 

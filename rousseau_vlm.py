@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -84,6 +85,42 @@ Qiskit/IBM QPU 기술 분석: {result.get('quantum', {})}
     return response.output_text
 
 
+def solar_evidence_prompt(result: dict) -> str:
+    evidence = "\n".join(
+        f"- {x['source']}: {x['title']} ({x['date']}), CLIP 유사도 {x['similarity']}%"
+        for x in result["nearest"]
+    )
+    return f"""당신은 앙리 루소 작품 연구를 돕는 한국어 분석가입니다. 아래 비전 모델이 추출한 근거만 사용하세요. 보이지 않은 세부를 지어내거나 진품·가품 및 작가 귀속을 단정하지 마세요.
+BLIP 이미지 관찰: {result['blip_caption']}
+YOLO 객체: {result['yolo']}
+CLIP 화풍 점수: {result['styles']}
+앙리 루소 공개 참조 작품 10점 중 최근접 검색:\n{evidence}
+Qiskit/IBM QPU 기술 분석: {result.get('quantum', {})}
+다음 순서로 간결히 작성하세요: 1) 화면 관찰 2) 루소 참조작과 공통점 3) 차이점 4) 양자 측정의 제한적 기술 해석 5) 추가 확인 사항."""
+
+
+def upstage_solar_report(result: dict, api_key: str) -> str:
+    client = OpenAI(api_key=api_key, base_url="https://api.upstage.ai/v1", timeout=45.0)
+    response = client.chat.completions.create(
+        model=os.getenv("UPSTAGE_MODEL", "solar-pro3"),
+        messages=[{"role":"user", "content":solar_evidence_prompt(result)}],
+        temperature=0.2, max_tokens=700,
+    )
+    return response.choices[0].message.content
+
+
+def openrouter_upstage_report(result: dict, api_key: str) -> str:
+    client = OpenAI(api_key=api_key, base_url="https://openrouter.ai/api/v1", timeout=45.0,
+                    default_headers={"HTTP-Referer":"https://github.com/KANGSIK-SEO/vollard-lens-rousseau-vlm",
+                                     "X-Title":"Vollard Lens"})
+    response = client.chat.completions.create(
+        model=os.getenv("OPENROUTER_UPSTAGE_MODEL", "upstage/solar-pro-3"),
+        messages=[{"role":"user", "content":solar_evidence_prompt(result)}],
+        temperature=0.2, max_tokens=700,
+    )
+    return response.choices[0].message.content
+
+
 def local_glm_rousseau_report(image: Image.Image, result: dict):
     cli = Path("/opt/homebrew/bin/llama-cli")
     model = Path.home() / "models/glm-4.6v-flash/GLM-4.6V-Flash-Q4_K_M.gguf"
@@ -117,6 +154,18 @@ Qiskit/IBM QPU 기술 분석: {result.get('quantum', {})}
 
 
 def generate_rousseau_report(image: Image.Image, result: dict, api_key: str):
+    upstage_key = os.getenv("UPSTAGE_API_KEY", "").strip()
+    if upstage_key:
+        try:
+            return upstage_solar_report(result, upstage_key), "Upstage Solar 직접 API"
+        except Exception:
+            pass
+    openrouter_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+    if openrouter_key:
+        try:
+            return openrouter_upstage_report(result, openrouter_key), "OpenRouter · Upstage Solar"
+        except Exception:
+            pass
     if api_key:
         try:
             return gpt_rousseau_report(image, result, api_key), "OpenAI API"
