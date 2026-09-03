@@ -24,6 +24,7 @@ ROUSSEAU_LABELS = [
     "an Impressionist painting with loose brushwork",
     "a modern digital image, poster or photograph",
 ]
+FREE_UPSTAGE_MODELS = {"solar-pro2", "solar-pro3"}
 
 
 def rousseau_style_scores(image: Image.Image):
@@ -100,21 +101,15 @@ Qiskit/IBM QPU 기술 분석: {result.get('quantum', {})}
 
 
 def upstage_solar_report(result: dict, api_key: str) -> str:
+    model = os.getenv("UPSTAGE_MODEL", "solar-pro3").strip()
+    if model not in FREE_UPSTAGE_MODELS:
+        raise ValueError(
+            f"비용 보호 정책: {model!r} 호출을 차단했습니다. "
+            "허용 모델은 solar-pro2, solar-pro3뿐입니다."
+        )
     client = OpenAI(api_key=api_key, base_url="https://api.upstage.ai/v1", timeout=45.0)
     response = client.chat.completions.create(
-        model=os.getenv("UPSTAGE_MODEL", "solar-pro3"),
-        messages=[{"role":"user", "content":solar_evidence_prompt(result)}],
-        temperature=0.2, max_tokens=700,
-    )
-    return response.choices[0].message.content
-
-
-def openrouter_upstage_report(result: dict, api_key: str) -> str:
-    client = OpenAI(api_key=api_key, base_url="https://openrouter.ai/api/v1", timeout=45.0,
-                    default_headers={"HTTP-Referer":"https://github.com/KANGSIK-SEO/vollard-lens-rousseau-vlm",
-                                     "X-Title":"Vollard Lens"})
-    response = client.chat.completions.create(
-        model=os.getenv("OPENROUTER_UPSTAGE_MODEL", "upstage/solar-pro-3"),
+        model=model,
         messages=[{"role":"user", "content":solar_evidence_prompt(result)}],
         temperature=0.2, max_tokens=700,
     )
@@ -160,17 +155,7 @@ def generate_rousseau_report(image: Image.Image, result: dict, api_key: str):
             return upstage_solar_report(result, upstage_key), "Upstage Solar 직접 API"
         except Exception:
             pass
-    openrouter_key = os.getenv("OPENROUTER_API_KEY", "").strip()
-    if openrouter_key:
-        try:
-            return openrouter_upstage_report(result, openrouter_key), "OpenRouter · Upstage Solar"
-        except Exception:
-            pass
-    if api_key:
-        try:
-            return gpt_rousseau_report(image, result, api_key), "OpenAI API"
-        except Exception:
-            pass
+    # Cost guard: never fall through to OpenRouter/OpenAI or another paid cloud model.
     try:
         return local_glm_rousseau_report(image, result), "MacBook 로컬 GLM-4.6V"
     except Exception:

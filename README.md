@@ -10,7 +10,7 @@
 4. 고객 이미지를 IBM Quantum 실제 하드웨어에서 실행하고, 기존 QPU 진품 분포와의 Mahalanobis 거리를 계산합니다.
 5. BLIP 이미지 캡션, CLIP 제로샷 화풍, YOLO 객체 신호와 ViT 패치 주목 영역을 생성합니다.
 6. 양자 단계가 30초 안에 완료되지 않으면 작업 취소를 시도하고 오류로 분리하며 CLIP 결과로 대체하지 않습니다.
-7. Desktop의 `.env`에서 API 키를 읽어 Upstage 직접 API → OpenRouter Upstage → OpenAI → MacBook 로컬 GLM-4.6V 순서로 보고서 엔진을 자동 전환합니다.
+7. 비용 보호 라우터가 Upstage의 `solar-pro2`, `solar-pro3`만 허용하며, 실패하면 유료 클라우드 API를 호출하지 않고 MacBook 로컬 GLM-4.6V로 전환합니다.
 
 ## 실행
 
@@ -28,13 +28,11 @@ cd ~/Desktop/비전수업/art_authenticator_simple
 
 ## 선택적 API 설정
 
-Desktop의 `.env`에 사용할 키만 추가합니다. Upstage의 가입 무료 크레딧은 `UPSTAGE_API_KEY` 직접 호출 경로에서 사용하며 OpenRouter 사용량과는 별개입니다.
+Desktop의 `.env`에 Upstage 키를 추가합니다. AI Initiative 무료 권한이 적용되는 Solar Pro 2/3 외 모델명은 코드에서 차단됩니다. OpenRouter와 OpenAI는 비용 보호 모드에서 호출하지 않습니다.
 
 ```dotenv
 UPSTAGE_API_KEY=up_...
 UPSTAGE_MODEL=solar-pro3
-OPENROUTER_API_KEY=sk-or-v1-...
-OPENROUTER_UPSTAGE_MODEL=upstage/solar-pro-3
 ```
 
 ## 제출 산출물

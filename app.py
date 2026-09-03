@@ -77,7 +77,7 @@ with right:
     st.markdown('<div class="collection-head">02 · Analysis request</div>', unsafe_allow_html=True)
     st.subheader("작품 분석 준비")
     use_gpt = st.toggle("VLM 이미지 해설 포함", value=True)
-    st.caption("Upstage 무료 API → OpenRouter Upstage → OpenAI → MacBook 로컬 GLM-4.6V 순서로 자동 전환합니다.")
+    st.caption("비용 보호 모드: 무료 Solar Pro 2·3만 허용하며, 실패 시 유료 API 없이 MacBook 로컬 GLM으로 전환합니다.")
     run = st.button("앙리 루소 VLM 분석 시작", type="primary", width="stretch")
 
 if run:
@@ -164,7 +164,7 @@ if run:
                 st.link_button("작품 정보", item["object_url"], width="stretch")
 
     if use_gpt:
-        api_key = os.getenv("OPENAI_API_KEY", "").strip()
+        api_key = ""  # 비용 보호 모드에서는 OpenAI를 호출하지 않습니다.
         with st.spinner("VLM이 이미지와 검색 근거를 함께 해석하고 있습니다…"):
             explanation, source = generate_rousseau_report(image, result, api_key)
         st.subheader("앙리 루소 VLM 연구 보고서")
